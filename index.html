@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XAUUSD Signal</title>
+<style>body{font-family:Arial;text-align:center;background:#111;color:#fff;padding:20px}
+.card{background:#222;padding:20px;border-radius:15px;margin-top:20px}
+#signal{font-size:40px;font-weight:bold;padding:15px;border-radius:10px}
+.wait{background:#ffcc00;color:#000}.buy{background:#00cc66}.sell{background:#ff4444}
+button{padding:12px 20px;font-size:16px;border-radius:10px;border:0;background:#ffcc00;margin-top:15px}
+</style></head>
+<body>
+<h1>🥇 XAUUSD Signal</h1>
+<div class="card">
+<h2 id="price">Loading...</h2>
+<p id="change"></p>
+<div id="signal" class="wait">WAIT</div>
+<p id="reason"></p>
+<button onclick="onNoti()">🔔 ON kan Noti</button>
+</div>
+<script>
+let lastSignal="WAIT", notiOn=false;
+async function load(){
+  try{
+    let r=await fetch("https://data-asg.goldprice.org/dbXRates/USD");
+    let j=await r.json();
+    let p=j.items[0].curr; let ch=j.items[0].chg;
+    document.getElementById("price").innerText="Gold: $"+p.toFixed(2);
+    document.getElementById("change").innerText="24h: "+ch.toFixed(2)+"%";
+    let sig="WAIT", rsn="Tunggu signal clear";
+    if(ch>0.8){sig="BUY";rsn="Gold naik kuat 24h";}
+    if(ch<-0.8){sig="SELL";rsn="Gold jatuh kuat 24h";}
+    let s=document.getElementById("signal");
+    s.innerText=sig; s.className=sig.toLowerCase();
+    document.getElementById("reason").innerText=rsn;
+    if(sig!=="WAIT" && sig!==lastSignal && notiOn){
+      new Notification("XAUUSD: "+sig,{body:rsn});
+    }
+    lastSignal=sig;
+  }catch(e){document.getElementById("price").innerText="Tak dapat harga, refresh balik";}
+}
+async function onNoti(){
+  let p=await Notification.requestPermission();
+  if(p==="granted"){notiOn=true;alert("Noti dah ON! Biar page ni terbuka.");}
+}
+load(); setInterval(load,30000);
+</script></body></html>
